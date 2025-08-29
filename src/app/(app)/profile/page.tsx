@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -10,6 +11,7 @@ import {
   signInWithPhoneNumber,
   verifyOtp,
 } from "@/lib/firebase";
+import type { ConfirmationResult } from "firebase/auth";
 import { indianStates } from "@/lib/data";
 
 import { Button } from "@/components/ui/button";
@@ -43,7 +45,7 @@ import { updateUserProfile, sendVerificationOtp } from "./actions";
 
 // Assume we get current user data. In a real app, this would be fetched.
 const currentUser = {
-  fullName: "Student",
+  fullName: "Usman",
   email: "student@example.com",
   phoneNumber: "+919876543210",
   state: "Rajasthan",
@@ -75,7 +77,7 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isOtpSent, setIsOtpSent] = useState(false);
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [selectedState, setSelectedState] = useState(currentUser.state);
   const [districts, setDistricts] = useState<string[]>([]);
 
@@ -104,13 +106,13 @@ export default function ProfilePage() {
   };
 
   const setupRecaptcha = () => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+    if (!(window as any).recaptchaVerifier) {
+      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
         size: "invisible",
         callback: () => {},
       });
     }
-    return window.recaptchaVerifier;
+    return (window as any).recaptchaVerifier;
   };
 
   async function onSubmit(values: FormValues) {
@@ -161,8 +163,8 @@ export default function ProfilePage() {
         toast({ title: "Verification Required", description });
       } catch (error) {
         toast({ variant: "destructive", title: "Error", description: "Failed to send OTP. Please check the number and try again." });
-        if (window.recaptchaVerifier) {
-            window.recaptchaVerifier.clear();
+        if ((window as any).recaptchaVerifier) {
+            (window as any).recaptchaVerifier.clear();
         }
       } finally {
         setIsLoading(false);
@@ -369,11 +371,5 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-declare global {
-    interface Window {
-      recaptchaVerifier: RecaptchaVerifier;
-    }
-  }
 
     

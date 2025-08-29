@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -11,6 +12,7 @@ import {
   RecaptchaVerifier,
   auth,
 } from "@/lib/firebase";
+import type { ConfirmationResult } from "firebase/auth";
 import { indianStates } from "@/lib/data";
 
 import { Button } from "@/components/ui/button";
@@ -72,7 +74,7 @@ export default function SignupPage() {
   const [districts, setDistricts] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isOtpSent, setIsOtpSent] = useState(false);
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
 
   const { toast } = useToast();
   const router = useRouter();
@@ -101,15 +103,15 @@ export default function SignupPage() {
   };
 
   const setupRecaptcha = () => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+    if (!(window as any).recaptchaVerifier) {
+      (window as any).recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
         size: "invisible",
         callback: () => {
           // reCAPTCHA solved, allow signInWithPhoneNumber.
         },
       });
     }
-    return window.recaptchaVerifier;
+    return (window as any).recaptchaVerifier;
   };
 
   const onSendOtp = async (values: FormValues) => {
@@ -135,8 +137,8 @@ export default function SignupPage() {
           "Failed to send OTP. Please check the phone number and try again.",
       });
       // Reset reCAPTCHA if it fails
-      if (window.recaptchaVerifier) {
-        window.recaptchaVerifier.clear();
+      if ((window as any).recaptchaVerifier) {
+        (window as any).recaptchaVerifier.clear();
       }
     } finally {
       setIsLoading(false);
@@ -323,7 +325,7 @@ export default function SignupPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a district" />
-                            </SelectTrigger>
+                            </Trigger>
                           </FormControl>
                           <SelectContent>
                             {districts.map((d) => (
@@ -362,7 +364,7 @@ export default function SignupPage() {
 
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isOtpSent ? "Verify OTP & Sign Up" : "Send OTP"}
+                {isOtpSent ? "Verify & Sign Up" : "Sign Up"}
               </Button>
             </form>
           </Form>
@@ -379,9 +381,3 @@ export default function SignupPage() {
   );
 }
 
-declare global {
-  interface Window {
-    recaptchaVerifier: RecaptchaVerifier;
-    confirmationResult: any;
-  }
-}
