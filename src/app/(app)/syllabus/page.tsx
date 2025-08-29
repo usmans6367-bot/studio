@@ -45,6 +45,38 @@ const mathTasks = [
     { name: 'Pedagogy' },
 ];
 
+const scienceTasks = [
+    { name: 'Living vs Non Living' },
+    { name: 'Micro Organisms' },
+    { name: 'Plant Biology' },
+    { name: 'Nutrition' },
+    { name: 'Respiration' },
+    { name: 'Excretion' },
+    { name: 'Animal Biology' },
+    { name: 'Cell' },
+    { name: 'Structure' },
+    { name: 'Functions' },
+    { name: 'Human Body & Health' },
+    { name: 'Diseases & Deficiency' },
+    { name: 'Reproduction' },
+    { name: 'Adolescence' },
+    { name: 'Force And Motion' },
+    { name: 'Pressure And Energy' },
+    { name: 'Heat & Temperature' },
+    { name: 'Light & Sound' },
+    { name: 'Electricity & Magnetism' },
+    { name: 'Matter & Chemistry' },
+    { name: 'Atoms' },
+    { name: 'Molecules' },
+    { name: 'Elements' },
+    { name: 'Chemical Change' },
+    { name: 'Solar System' },
+    { name: 'Environment & Con.' },
+    { name: 'AgriCulture Mana. Raja.' },
+    { name: 'Science & Tech' },
+    { name: 'Science Pedagogy' },
+];
+
 type TaskProgress = {
   reading: boolean;
   revision: boolean;
@@ -64,11 +96,17 @@ const initialMathTasksState = mathTasks.reduce((acc, task) => {
     return acc;
 }, {} as Record<string, TaskProgress>);
 
+const initialScienceTasksState = scienceTasks.reduce((acc, task) => {
+    acc[task.name] = { ...initialTaskProgress };
+    return acc;
+}, {} as Record<string, TaskProgress>);
+
 
 export default function SyllabusPage() {
   const [activeSyllabus, setActiveSyllabus] = useState<SyllabusChoice>("REET MAINS SCI MATHS");
-  const [activeSubject, setActiveSubject] = useState<string | null>(null);
+  const [activeSubject, setActiveSubject] = useState<string | null>('Mathematics');
   const [mathTasksState, setMathTasksState] = useState<Record<string, TaskProgress>>(initialMathTasksState);
+  const [scienceTasksState, setScienceTasksState] = useState<Record<string, TaskProgress>>(initialScienceTasksState);
 
   const syllabi: Record<SyllabusChoice, Subject[]> = {
     "REET MAINS SCI MATHS": reetMainsSciMathsSyllabus,
@@ -83,6 +121,16 @@ export default function SyllabusPage() {
 
   const handleMathTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
     setMathTasksState(prev => ({
+        ...prev,
+        [taskName]: {
+            ...prev[taskName],
+            [field]: checked,
+        }
+    }));
+  };
+
+  const handleScienceTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
+    setScienceTasksState(prev => ({
         ...prev,
         [taskName]: {
             ...prev[taskName],
@@ -107,6 +155,177 @@ export default function SyllabusPage() {
     return totalProgressSum / totalTasks;
   }, [mathTasksState]);
 
+  const totalScienceProgress = useMemo(() => {
+    const totalTasks = scienceTasks.length;
+    if (totalTasks === 0) return 0;
+    const totalProgressSum = scienceTasks.reduce((sum, task) => {
+        const progress = calculateTaskProgress(scienceTasksState[task.name]);
+        return sum + progress;
+    }, 0);
+    return totalProgressSum / totalTasks;
+    }, [scienceTasksState]);
+
+
+  const renderContent = () => {
+    if (!selectedSubject) {
+        return (
+            <div className="p-6 text-center text-muted-foreground">
+                Select a subject to see the chapters.
+            </div>
+        );
+    }
+    if (selectedSubject.name === 'Mathematics') {
+        return (
+            <div className="overflow-x-auto">
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[50px]">#</TableHead>
+                    <TableHead>Task</TableHead>
+                    <TableHead>Reading</TableHead>
+                    <TableHead>Revision</TableHead>
+                    <TableHead>Final Reading</TableHead>
+                    <TableHead>Test</TableHead>
+                    <TableHead>Progress</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {mathTasks.map((task, index) => {
+                    const taskProgress = mathTasksState[task.name];
+                    const progressPercentage = calculateTaskProgress(taskProgress);
+                    return (
+                    <TableRow key={task.name}>
+                        <TableCell>{index + 1}.</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.reading}
+                            onCheckedChange={(checked) => handleMathTaskChange(task.name, 'reading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.revision}
+                            onCheckedChange={(checked) => handleMathTaskChange(task.name, 'revision', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.finalReading}
+                            onCheckedChange={(checked) => handleMathTaskChange(task.name, 'finalReading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.test}
+                            onCheckedChange={(checked) => handleMathTaskChange(task.name, 'test', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell className="min-w-[150px]">
+                        <div className="flex items-center gap-2">
+                            <Progress value={progressPercentage} className="h-2 w-full" />
+                            <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
+                        </div>
+                        </TableCell>
+                    </TableRow>
+                    )})}
+                </TableBody>
+                </Table>
+                <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
+                    Total Progress: {totalMathProgress.toFixed(2)}%
+                </div>
+            </div>
+        )
+    }
+    if (selectedSubject.name === 'Science') {
+        return (
+            <div className="overflow-x-auto">
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[50px]">#</TableHead>
+                    <TableHead>Task</TableHead>
+                    <TableHead>Reading</TableHead>
+                    <TableHead>Revision</TableHead>
+                    <TableHead>Final Reading</TableHead>
+                    <TableHead>Test</TableHead>
+                    <TableHead>Progress</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {scienceTasks.map((task, index) => {
+                    const taskProgress = scienceTasksState[task.name];
+                    const progressPercentage = calculateTaskProgress(taskProgress);
+                    return (
+                    <TableRow key={task.name}>
+                        <TableCell>{index + 1}.</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.reading}
+                            onCheckedChange={(checked) => handleScienceTaskChange(task.name, 'reading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.revision}
+                            onCheckedChange={(checked) => handleScienceTaskChange(task.name, 'revision', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.finalReading}
+                            onCheckedChange={(checked) => handleScienceTaskChange(task.name, 'finalReading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.test}
+                            onCheckedChange={(checked) => handleScienceTaskChange(task.name, 'test', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell className="min-w-[150px]">
+                        <div className="flex items-center gap-2">
+                            <Progress value={progressPercentage} className="h-2 w-full" />
+                            <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
+                        </div>
+                        </TableCell>
+                    </TableRow>
+                    )})}
+                </TableBody>
+                </Table>
+                <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
+                    Total Progress: {totalScienceProgress.toFixed(2)}%
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <Accordion type="single" collapsible className="w-full" value={`item-0`}>
+            <AccordionItem value={`item-0`} key={selectedSubject.name}>
+            <AccordionTrigger className="px-6 py-4 text-lg font-semibold hover:no-underline">
+                {selectedSubject.name} Chapters
+            </AccordionTrigger>
+            <AccordionContent className="px-6 pb-4">
+                <div className="space-y-4">
+                {selectedSubject.chapters.length > 0 ? selectedSubject.chapters.map((chapter) => (
+                    <div key={chapter.name}>
+                    <div className="flex justify-between items-center mb-1">
+                        <p className="text-sm font-medium">{chapter.name}</p>
+                        <p className="text-sm text-muted-foreground">{chapter.completed}%</p>
+                    </div>
+                    <Progress value={chapter.completed} aria-label={`${chapter.name} completion`} />
+                    </div>
+                )) : (
+                    <p className="text-sm text-muted-foreground">No chapters available for this subject yet.</p>
+                )}
+                </div>
+            </AccordionContent>
+            </AccordionItem>
+        </Accordion>
+    )
+  }
 
   return (
     <div className="container mx-auto py-4">
@@ -141,96 +360,10 @@ export default function SyllabusPage() {
 
       <Card>
         <CardContent className="p-0">
-            {selectedSubject?.name === 'Mathematics' ? (
-                 <div className="overflow-x-auto">
-                 <Table>
-                   <TableHeader>
-                     <TableRow>
-                       <TableHead className="w-[50px]">#</TableHead>
-                       <TableHead>Task</TableHead>
-                       <TableHead>Reading</TableHead>
-                       <TableHead>Revision</TableHead>
-                       <TableHead>Final Reading</TableHead>
-                       <TableHead>Test</TableHead>
-                       <TableHead>Progress</TableHead>
-                     </TableRow>
-                   </TableHeader>
-                   <TableBody>
-                     {mathTasks.map((task, index) => {
-                        const taskProgress = mathTasksState[task.name];
-                        const progressPercentage = calculateTaskProgress(taskProgress);
-                        return (
-                       <TableRow key={task.name}>
-                         <TableCell>{index + 1}.</TableCell>
-                         <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
-                         <TableCell>
-                            <Checkbox 
-                                checked={taskProgress.reading}
-                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'reading', !!checked)}
-                            />
-                        </TableCell>
-                         <TableCell>
-                            <Checkbox
-                                checked={taskProgress.revision}
-                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'revision', !!checked)}
-                            />
-                        </TableCell>
-                         <TableCell>
-                            <Checkbox 
-                                checked={taskProgress.finalReading}
-                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'finalReading', !!checked)}
-                            />
-                        </TableCell>
-                         <TableCell>
-                            <Checkbox 
-                                checked={taskProgress.test}
-                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'test', !!checked)}
-                            />
-                        </TableCell>
-                         <TableCell className="min-w-[150px]">
-                            <div className="flex items-center gap-2">
-                                <Progress value={progressPercentage} className="h-2 w-full" />
-                                <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
-                            </div>
-                         </TableCell>
-                       </TableRow>
-                     )})}
-                   </TableBody>
-                 </Table>
-                 <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
-                    Total Progress: {totalMathProgress.toFixed(2)}%
-                 </div>
-               </div>
-            ) : selectedSubject ? (
-                <Accordion type="single" collapsible className="w-full" value={`item-0`}>
-                    <AccordionItem value={`item-0`} key={selectedSubject.name}>
-                    <AccordionTrigger className="px-6 py-4 text-lg font-semibold hover:no-underline">
-                        {selectedSubject.name} Chapters
-                    </AccordionTrigger>
-                    <AccordionContent className="px-6 pb-4">
-                        <div className="space-y-4">
-                        {selectedSubject.chapters.length > 0 ? selectedSubject.chapters.map((chapter) => (
-                            <div key={chapter.name}>
-                            <div className="flex justify-between items-center mb-1">
-                                <p className="text-sm font-medium">{chapter.name}</p>
-                                <p className="text-sm text-muted-foreground">{chapter.completed}%</p>
-                            </div>
-                            <Progress value={chapter.completed} aria-label={`${chapter.name} completion`} />
-                            </div>
-                        )) : (
-                          <p className="text-sm text-muted-foreground">No chapters available for this subject yet.</p>
-                        )}
-                        </div>
-                    </AccordionContent>
-                    </AccordionItem>
-                </Accordion>
-            ) : (
-                <div className="p-6 text-center text-muted-foreground">
-                    Select a subject to see the chapters.
-                </div>
-            )}
+            {renderContent()}
         </CardContent>
       </Card>
     </div>
   );
 }
+
