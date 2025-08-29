@@ -1,6 +1,11 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { 
+  getAuth,
+  signInWithPhoneNumber as firebaseSignInWithPhoneNumber,
+  RecaptchaVerifier,
+  type ConfirmationResult
+} from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -16,4 +21,14 @@ const firebaseConfig = {
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 
-export { app, auth };
+// Phone Authentication functions
+const signInWithPhoneNumber = (phoneNumber: string, appVerifier: RecaptchaVerifier) => {
+  return firebaseSignInWithPhoneNumber(auth, phoneNumber, appVerifier);
+};
+
+const verifyOtp = (confirmationResult: ConfirmationResult, otp: string) => {
+  return confirmationResult.confirm(otp);
+};
+
+
+export { app, auth, signInWithPhoneNumber, verifyOtp, RecaptchaVerifier };
