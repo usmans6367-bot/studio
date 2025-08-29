@@ -2,10 +2,20 @@ import Link from "next/link";
 import { dailyUpdates } from "@/lib/data";
 import { Bell, ChevronRight } from "lucide-react";
 
-export default function DailyUpdates() {
+export interface Update {
+    title: string;
+    description: string;
+    time: string;
+}
+
+interface DailyUpdatesProps {
+    updates: Update[];
+}
+
+export default function DailyUpdates({ updates }: DailyUpdatesProps) {
   return (
     <div className="space-y-4">
-      {dailyUpdates.map((update, index) => (
+      {updates.map((update, index) => (
         <div key={index} className="flex items-start gap-4">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/20 text-accent-foreground">
              <Bell className="h-5 w-5 text-accent" />
