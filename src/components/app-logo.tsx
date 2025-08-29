@@ -10,6 +10,7 @@ export default function AppLogo({ className }: { className?: string }) {
         width={40}
         height={40}
         data-ai-hint="man"
+        className="rounded-md"
       />
       <span className="text-xl font-bold">study with Usman</span>
     </div>
