@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo } from "react";
@@ -21,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
+import CountdownTimer from "@/components/countdown-timer";
 
 type SyllabusChoice = "REET MAINS SCI MATHS";
 
@@ -879,15 +881,20 @@ export default function SyllabusPage() {
       </div>
       
       {activeSyllabus === "REET MAINS SCI MATHS" && (
-        <div className="mb-4">
-          <div className="flex flex-wrap gap-2">
-            {currentSyllabus.map(subject => (
-                <Button key={subject.name} onClick={() => handleSubjectClick(subject.name)} variant={activeSubject === subject.name ? "default" : "outline"}>
-                    {subject.name}
-                </Button>
-            ))}
+        <>
+          <div className="mb-4">
+            <CountdownTimer targetDate="2026-01-17T00:00:00" />
           </div>
-        </div>
+          <div className="mb-4">
+            <div className="flex flex-wrap gap-2">
+              {currentSyllabus.map(subject => (
+                  <Button key={subject.name} onClick={() => handleSubjectClick(subject.name)} variant={activeSubject === subject.name ? "default" : "outline"}>
+                      {subject.name}
+                  </Button>
+              ))}
+            </div>
+          </div>
+        </>
       )}
 
       <Card>
