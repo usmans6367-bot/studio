@@ -45,8 +45,7 @@ export default function LoginPage() {
               <form>
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="mobile">Mobile Number</Label>
-                    <Input
+                    <Label htmlFor="mobile">Mobile Number</Label>                    <Input
                       id="mobile"
                       type="tel"
                       placeholder="+91 98765 43210"
