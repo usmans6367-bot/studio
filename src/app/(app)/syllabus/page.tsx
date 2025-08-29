@@ -77,6 +77,26 @@ const scienceTasks = [
     { name: 'Science Pedagogy' },
 ];
 
+const rajGeographyTasks = [
+  { name: 'भौगौलिक स्वरूप' },
+  { name: 'मानसून तंत्र' },
+  { name: 'जलवायु' },
+  { name: 'नदियाँ' },
+  { name: 'झीलें' },
+  { name: 'बांध' },
+  { name: 'वन संपदा' },
+  { name: 'राष्ट्रीय उध्यान' },
+  { name: 'अभ्यारण् य' },
+  { name: 'मृदा व मृदा संरक्षण' },
+  { name: 'प्रमुख फसलें' },
+  { name: 'जनसंख्या' },
+  { name: 'जनजातिया व क्षेत्र' },
+  { name: 'खनिज' },
+  { name: 'ऊर्जा संसाधन' },
+  { name: 'पर्यटन' },
+  { name: 'परिवहन' },
+];
+
 type TaskProgress = {
   reading: boolean;
   revision: boolean;
@@ -101,12 +121,17 @@ const initialScienceTasksState = scienceTasks.reduce((acc, task) => {
     return acc;
 }, {} as Record<string, TaskProgress>);
 
+const initialRajGeographyTasksState = rajGeographyTasks.reduce((acc, task) => {
+    acc[task.name] = { ...initialTaskProgress };
+    return acc;
+}, {} as Record<string, TaskProgress>);
 
 export default function SyllabusPage() {
   const [activeSyllabus, setActiveSyllabus] = useState<SyllabusChoice>("REET MAINS SCI MATHS");
   const [activeSubject, setActiveSubject] = useState<string | null>('Mathematics');
   const [mathTasksState, setMathTasksState] = useState<Record<string, TaskProgress>>(initialMathTasksState);
   const [scienceTasksState, setScienceTasksState] = useState<Record<string, TaskProgress>>(initialScienceTasksState);
+  const [rajGeographyTasksState, setRajGeographyTasksState] = useState<Record<string, TaskProgress>>(initialRajGeographyTasksState);
 
   const syllabi: Record<SyllabusChoice, Subject[]> = {
     "REET MAINS SCI MATHS": reetMainsSciMathsSyllabus,
@@ -139,6 +164,16 @@ export default function SyllabusPage() {
     }));
   };
 
+  const handleRajGeographyTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
+    setRajGeographyTasksState(prev => ({
+        ...prev,
+        [taskName]: {
+            ...prev[taskName],
+            [field]: checked,
+        }
+    }));
+    };
+
   const calculateTaskProgress = (task: TaskProgress) => {
     const total = Object.values(task).length;
     const completed = Object.values(task).filter(Boolean).length;
@@ -164,6 +199,16 @@ export default function SyllabusPage() {
     }, 0);
     return totalProgressSum / totalTasks;
     }, [scienceTasksState]);
+    
+    const totalRajGeographyProgress = useMemo(() => {
+        const totalTasks = rajGeographyTasks.length;
+        if (totalTasks === 0) return 0;
+        const totalProgressSum = rajGeographyTasks.reduce((sum, task) => {
+            const progress = calculateTaskProgress(rajGeographyTasksState[task.name]);
+            return sum + progress;
+        }, 0);
+        return totalProgressSum / totalTasks;
+    }, [rajGeographyTasksState]);
 
 
   const renderContent = () => {
@@ -300,6 +345,69 @@ export default function SyllabusPage() {
             </div>
         )
     }
+    if (selectedSubject.name === 'RAJ GEOGRAPHY') {
+        return (
+            <div className="overflow-x-auto">
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[50px]">#</TableHead>
+                    <TableHead>Task</TableHead>
+                    <TableHead>Reading</TableHead>
+                    <TableHead>Revision</TableHead>
+                    <TableHead>Final Reading</TableHead>
+                    <TableHead>Test</TableHead>
+                    <TableHead>Progress</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {rajGeographyTasks.map((task, index) => {
+                    const taskProgress = rajGeographyTasksState[task.name];
+                    const progressPercentage = calculateTaskProgress(taskProgress);
+                    return (
+                    <TableRow key={task.name}>
+                        <TableCell>{index + 1}.</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.reading}
+                            onCheckedChange={(checked) => handleRajGeographyTaskChange(task.name, 'reading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.revision}
+                            onCheckedChange={(checked) => handleRajGeographyTaskChange(task.name, 'revision', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.finalReading}
+                            onCheckedChange={(checked) => handleRajGeographyTaskChange(task.name, 'finalReading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.test}
+                            onCheckedChange={(checked) => handleRajGeographyTaskChange(task.name, 'test', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell className="min-w-[150px]">
+                        <div className="flex items-center gap-2">
+                            <Progress value={progressPercentage} className="h-2 w-full" />
+                            <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
+                        </div>
+                        </TableCell>
+                    </TableRow>
+                    )})}
+                </TableBody>
+                </Table>
+                <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
+                    Total Progress: {totalRajGeographyProgress.toFixed(2)}%
+                </div>
+            </div>
+        )
+    }
 
     return (
         <Accordion type="single" collapsible className="w-full" value={`item-0`}>
@@ -367,3 +475,6 @@ export default function SyllabusPage() {
   );
 }
 
+
+
+    
