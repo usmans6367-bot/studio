@@ -116,9 +116,10 @@ export default function ProfilePage() {
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
     const phoneChanged = values.phoneNumber !== currentUser.phoneNumber;
+    const passwordChanged = !!values.password;
+    const needsVerification = phoneChanged || passwordChanged;
 
-    // Step 2: Verify OTP if phone number changed
-    if (phoneChanged && isOtpSent) {
+    if (needsVerification && isOtpSent) {
       if (!confirmationResult || !values.otp) {
         toast({ variant: "destructive", title: "Error", description: "Please enter the OTP." });
         setIsLoading(false);
@@ -130,7 +131,8 @@ export default function ProfilePage() {
         if (result.success) {
           toast({ title: "Success!", description: "Your profile has been updated successfully." });
           setIsOtpSent(false);
-          // In a real app, you'd update the currentUser state here
+          // In a real app, you'd update the currentUser state and clear passwords
+          form.reset({ ...values, password: '', reenterPassword: '', otp: '' });
         } else {
           toast({ variant: "destructive", title: "Update Failed", description: result.error });
         }
@@ -142,16 +144,23 @@ export default function ProfilePage() {
       return;
     }
 
-    // Step 1: Send OTP if phone number changed
-    if (phoneChanged && !isOtpSent) {
+    if (needsVerification && !isOtpSent) {
       try {
         const appVerifier = setupRecaptcha();
-        const result = await signInWithPhoneNumber(values.phoneNumber, appVerifier);
+        // If phone changed, verify new number. Otherwise, verify with old number for password change.
+        const numberToVerify = values.phoneNumber;
+        const result = await signInWithPhoneNumber(numberToVerify, appVerifier);
         setConfirmationResult(result);
         setIsOtpSent(true);
-        toast({ title: "Verify New Phone Number", description: "An OTP has been sent to your new phone number." });
+        let description = "An OTP has been sent to your phone number for verification.";
+        if (phoneChanged) {
+            description = "An OTP has been sent to your new phone number."
+        } else if (passwordChanged) {
+            description = "For security, an OTP has been sent to your phone to verify your password change."
+        }
+        toast({ title: "Verification Required", description });
       } catch (error) {
-        toast({ variant: "destructive", title: "Error", description: "Failed to send OTP. Please check the number." });
+        toast({ variant: "destructive", title: "Error", description: "Failed to send OTP. Please check the number and try again." });
         if (window.recaptchaVerifier) {
             window.recaptchaVerifier.clear();
         }
@@ -161,7 +170,7 @@ export default function ProfilePage() {
       return;
     }
 
-    // Default case: Just update the profile, no phone number change
+    // Default case: Just update the profile, no sensitive changes
     const result = await updateUserProfile(values);
     if (result.success) {
       toast({ title: "Success!", description: "Your profile has been updated." });
@@ -195,7 +204,7 @@ export default function ProfilePage() {
                     name="otp"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Enter OTP for new Phone Number</FormLabel>
+                        <FormLabel>Enter OTP to confirm changes</FormLabel>
                         <FormControl>
                           <Input placeholder="6-digit code" {...field} maxLength={6} />
                         </FormControl>
