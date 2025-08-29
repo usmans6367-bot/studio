@@ -148,9 +148,6 @@ export default function SyllabusPage() {
                      <TableRow>
                        <TableHead className="w-[50px]">#</TableHead>
                        <TableHead>Task</TableHead>
-                       <TableHead>Source</TableHead>
-                       <TableHead>Start Date</TableHead>
-                       <TableHead>Due Date</TableHead>
                        <TableHead>Reading</TableHead>
                        <TableHead>Revision</TableHead>
                        <TableHead>Final Reading</TableHead>
@@ -167,9 +164,6 @@ export default function SyllabusPage() {
                        <TableRow key={task.name}>
                          <TableCell>{index + 1}.</TableCell>
                          <TableCell className="font-medium">{task.name}</TableCell>
-                         <TableCell></TableCell>
-                         <TableCell></TableCell>
-                         <TableCell></TableCell>
                          <TableCell>
                             <Checkbox 
                                 checked={taskProgress.reading}
