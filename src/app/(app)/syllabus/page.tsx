@@ -12,8 +12,39 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { reetMainsSciMathsSyllabus, Subject } from "@/lib/data";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type SyllabusChoice = "REET MAINS SCI MATHS";
+
+const mathTasks = [
+    { name: 'Indices' },
+    { name: 'Algebra Expressions' },
+    { name: 'Factors' },
+    { name: 'Equations' },
+    { name: 'Square & Square Root' },
+    { name: 'Cube & Cube Root' },
+    { name: 'Simple Interest' },
+    { name: 'Compound Interest' },
+    { name: 'Ratio And Proportion' },
+    { name: 'Percentage' },
+    { name: 'Lines And Angles' },
+    { name: 'Plane Figures' },
+    { name: 'Area & Perimeter' },
+    { name: 'Surface Area &Volume' },
+    { name: 'Statics' },
+    { name: 'Graphs' },
+    { name: 'Probability' },
+    { name: 'Pedagogy' },
+];
+
 
 export default function SyllabusPage() {
   const [activeSyllabus, setActiveSyllabus] = useState<SyllabusChoice>("REET MAINS SCI MATHS");
@@ -63,32 +94,72 @@ export default function SyllabusPage() {
 
       <Card>
         <CardContent className="p-0">
-          <Accordion type="single" collapsible className="w-full" value={selectedSubject ? `item-0` : ''}>
-            {selectedSubject ? (
-                <AccordionItem value={`item-0`} key={selectedSubject.name}>
-                  <AccordionTrigger className="px-6 py-4 text-lg font-semibold hover:no-underline">
-                    {selectedSubject.name} Chapters
-                  </AccordionTrigger>
-                  <AccordionContent className="px-6 pb-4">
-                    <div className="space-y-4">
-                      {selectedSubject.chapters.map((chapter) => (
-                        <div key={chapter.name}>
-                          <div className="flex justify-between items-center mb-1">
-                            <p className="text-sm font-medium">{chapter.name}</p>
-                            <p className="text-sm text-muted-foreground">{chapter.completed}%</p>
-                          </div>
-                          <Progress value={chapter.completed} aria-label={`${chapter.name} completion`} />
+            {selectedSubject?.name === 'Maths' ? (
+                 <div className="overflow-x-auto">
+                 <Table>
+                   <TableHeader>
+                     <TableRow>
+                       <TableHead className="w-[50px]">#</TableHead>
+                       <TableHead>Task</TableHead>
+                       <TableHead>Source</TableHead>
+                       <TableHead>Start Date</TableHead>
+                       <TableHead>Due Date</TableHead>
+                       <TableHead>Reading</TableHead>
+                       <TableHead>Revision</TableHead>
+                       <TableHead>Final Reading</TableHead>
+                       <TableHead>Test</TableHead>
+                       <TableHead>Task Progress %</TableHead>
+                       <TableHead>Progress Bar</TableHead>
+                     </TableRow>
+                   </TableHeader>
+                   <TableBody>
+                     {mathTasks.map((task, index) => (
+                       <TableRow key={task.name}>
+                         <TableCell>{index + 1}.</TableCell>
+                         <TableCell className="font-medium">{task.name}</TableCell>
+                         <TableCell></TableCell>
+                         <TableCell></TableCell>
+                         <TableCell></TableCell>
+                         <TableCell><Checkbox /></TableCell>
+                         <TableCell><Checkbox /></TableCell>
+                         <TableCell><Checkbox /></TableCell>
+                         <TableCell><Checkbox /></TableCell>
+                         <TableCell>0.00%</TableCell>
+                         <TableCell><Progress value={0} className="h-2" /></TableCell>
+                       </TableRow>
+                     ))}
+                   </TableBody>
+                 </Table>
+                 <div className="bg-green-700 text-white font-bold p-2 text-center">
+                    Total Of Progress: 0.00%
+                 </div>
+               </div>
+            ) : selectedSubject ? (
+                <Accordion type="single" collapsible className="w-full" value={`item-0`}>
+                    <AccordionItem value={`item-0`} key={selectedSubject.name}>
+                    <AccordionTrigger className="px-6 py-4 text-lg font-semibold hover:no-underline">
+                        {selectedSubject.name} Chapters
+                    </AccordionTrigger>
+                    <AccordionContent className="px-6 pb-4">
+                        <div className="space-y-4">
+                        {selectedSubject.chapters.map((chapter) => (
+                            <div key={chapter.name}>
+                            <div className="flex justify-between items-center mb-1">
+                                <p className="text-sm font-medium">{chapter.name}</p>
+                                <p className="text-sm text-muted-foreground">{chapter.completed}%</p>
+                            </div>
+                            <Progress value={chapter.completed} aria-label={`${chapter.name} completion`} />
+                            </div>
+                        ))}
                         </div>
-                      ))}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
+                    </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
             ) : (
                 <div className="p-6 text-center text-muted-foreground">
                     Select a subject to see the chapters.
                 </div>
             )}
-          </Accordion>
         </CardContent>
       </Card>
     </div>

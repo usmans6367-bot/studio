@@ -82,13 +82,24 @@ export const reetMainsSciMathsSyllabus: Subject[] = [
   {
     name: "Maths",
     chapters: [
-        { name: "Number System", completed: 0 },
-        { name: "Algebra", completed: 0 },
-        { name: "Geometry", completed: 0 },
-        { name: "Mensuration", completed: 0 },
-        { name: "Trigonometry", completed: 0 },
-        { name: "Statistics", completed: 0 },
+        { name: "Indices", completed: 0 },
+        { name: "Algebra Expressions", completed: 0 },
+        { name: "Factors", completed: 0 },
+        { name: "Equations", completed: 0 },
+        { name: "Square & Square Root", completed: 0 },
+        { name: "Cube & Cube Root", completed: 0 },
+        { name: "Simple Interest", completed: 0 },
+        { name: "Compound Interest", completed: 0 },
+        { name: "Ratio And Proportion", completed: 0 },
+        { name: "Percentage", completed: 0 },
+        { name: "Lines And Angles", completed: 0 },
+        { name: "Plane Figures", completed: 0 },
+        { name: "Area & Perimeter", completed: 0 },
+        { name: "Surface Area &Volume", completed: 0 },
+        { name: "Statics", completed: 0 },
+        { name: "Graphs", completed: 0 },
         { name: "Probability", completed: 0 },
+        { name: "Pedagogy", completed: 0 },
     ]
   }
 ];
