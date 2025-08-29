@@ -1,5 +1,5 @@
+
 import Link from "next/link";
-import { dailyUpdates } from "@/lib/data";
 import { Bell, ChevronRight } from "lucide-react";
 
 export interface Update {
