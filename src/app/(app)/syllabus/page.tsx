@@ -152,8 +152,7 @@ export default function SyllabusPage() {
                        <TableHead>Revision</TableHead>
                        <TableHead>Final Reading</TableHead>
                        <TableHead>Test</TableHead>
-                       <TableHead>Task Progress %</TableHead>
-                       <TableHead>Progress Bar</TableHead>
+                       <TableHead>Progress</TableHead>
                      </TableRow>
                    </TableHeader>
                    <TableBody>
@@ -188,14 +187,18 @@ export default function SyllabusPage() {
                                 onCheckedChange={(checked) => handleMathTaskChange(task.name, 'test', !!checked)}
                             />
                         </TableCell>
-                         <TableCell>{progressPercentage.toFixed(2)}%</TableCell>
-                         <TableCell><Progress value={progressPercentage} className="h-2" /></TableCell>
+                         <TableCell className="w-[150px]">
+                            <div className="flex items-center gap-2">
+                                <Progress value={progressPercentage} className="h-2 w-full" />
+                                <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
+                            </div>
+                         </TableCell>
                        </TableRow>
                      )})}
                    </TableBody>
                  </Table>
-                 <div className="bg-green-700 text-white font-bold p-2 text-center">
-                    Total Of Progress: {totalMathProgress.toFixed(2)}%
+                 <div className="bg-primary/10 text-primary-foreground font-bold p-2 text-center">
+                    Total Progress: {totalMathProgress.toFixed(2)}%
                  </div>
                </div>
             ) : selectedSubject ? (
