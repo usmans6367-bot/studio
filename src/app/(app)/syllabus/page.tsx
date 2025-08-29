@@ -135,6 +135,20 @@ const rajArtCultureTasks = [
     { name: 'क्षेत्रिय बोलियाँ' },
 ];
 
+const generalKnowledgeTasks = [
+    { name: 'प्रतिक चिन्ह' },
+    { name: 'फ्लैग शीप योजनाएं' },
+    { name: 'प्रमुख अनुसंधान केन्द्र' },
+    { name: 'धार्मिकस्थल' },
+    { name: 'प्रमुख खिलाड़ी' },
+    { name: 'प्रमुख नगर व स्थल' },
+    { name: 'उद्योग' },
+    { name: 'राजनैतिक व प्रशासनिक व्यवस्था' },
+    { name: 'जनकल्याणकारी योजनाएं' },
+    { name: 'करंट अफेयर' },
+    { name: 'पुरस्कार' },
+];
+
 
 type TaskProgress = {
   reading: boolean;
@@ -175,6 +189,11 @@ const initialRajArtCultureTasksState = rajArtCultureTasks.reduce((acc, task) => 
     return acc;
 }, {} as Record<string, TaskProgress>);
 
+const initialGeneralKnowledgeTasksState = generalKnowledgeTasks.reduce((acc, task) => {
+    acc[task.name] = { ...initialTaskProgress };
+    return acc;
+}, {} as Record<string, TaskProgress>);
+
 
 export default function SyllabusPage() {
   const [activeSyllabus, setActiveSyllabus] = useState<SyllabusChoice>("REET MAINS SCI MATHS");
@@ -184,6 +203,7 @@ export default function SyllabusPage() {
   const [rajGeographyTasksState, setRajGeographyTasksState] = useState<Record<string, TaskProgress>>(initialRajGeographyTasksState);
   const [rajHistoryTasksState, setRajHistoryTasksState] = useState<Record<string, TaskProgress>>(initialRajHistoryTasksState);
   const [rajArtCultureTasksState, setRajArtCultureTasksState] = useState<Record<string, TaskProgress>>(initialRajArtCultureTasksState);
+  const [generalKnowledgeTasksState, setGeneralKnowledgeTasksState] = useState<Record<string, TaskProgress>>(initialGeneralKnowledgeTasksState);
 
 
   const syllabi: Record<SyllabusChoice, Subject[]> = {
@@ -247,6 +267,16 @@ export default function SyllabusPage() {
     }));
   };
 
+  const handleGeneralKnowledgeTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
+    setGeneralKnowledgeTasksState(prev => ({
+        ...prev,
+        [taskName]: {
+            ...prev[taskName],
+            [field]: checked,
+        }
+    }));
+    };
+
   const calculateTaskProgress = (task: TaskProgress) => {
     const total = Object.values(task).length;
     const completed = Object.values(task).filter(Boolean).length;
@@ -302,6 +332,16 @@ export default function SyllabusPage() {
         }, 0);
         return totalProgressSum / totalTasks;
     }, [rajArtCultureTasksState]);
+
+    const totalGeneralKnowledgeProgress = useMemo(() => {
+        const totalTasks = generalKnowledgeTasks.length;
+        if (totalTasks === 0) return 0;
+        const totalProgressSum = generalKnowledgeTasks.reduce((sum, task) => {
+            const progress = calculateTaskProgress(generalKnowledgeTasksState[task.name]);
+            return sum + progress;
+        }, 0);
+        return totalProgressSum / totalTasks;
+    }, [generalKnowledgeTasksState]);
 
 
   const renderContent = () => {
@@ -625,6 +665,70 @@ export default function SyllabusPage() {
                 </Table>
                 <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
                     Total Progress: {totalRajArtCultureProgress.toFixed(2)}%
+                </div>
+            </div>
+        )
+    }
+
+    if (selectedSubject.name === 'General Knowledge') {
+        return (
+            <div className="overflow-x-auto">
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[50px]">#</TableHead>
+                    <TableHead>Task</TableHead>
+                    <TableHead>Reading</TableHead>
+                    <TableHead>Revision</TableHead>
+                    <TableHead>Final Reading</TableHead>
+                    <TableHead>Test</TableHead>
+                    <TableHead>Progress</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {generalKnowledgeTasks.map((task, index) => {
+                    const taskProgress = generalKnowledgeTasksState[task.name];
+                    const progressPercentage = calculateTaskProgress(taskProgress);
+                    return (
+                    <TableRow key={task.name}>
+                        <TableCell>{index + 1}.</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.reading}
+                            onCheckedChange={(checked) => handleGeneralKnowledgeTaskChange(task.name, 'reading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.revision}
+                            onCheckedChange={(checked) => handleGeneralKnowledgeTaskChange(task.name, 'revision', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.finalReading}
+                            onCheckedChange={(checked) => handleGeneralKnowledgeTaskChange(task.name, 'finalReading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.test}
+                            onCheckedChange={(checked) => handleGeneralKnowledgeTaskChange(task.name, 'test', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell className="min-w-[150px]">
+                        <div className="flex items-center gap-2">
+                            <Progress value={progressPercentage} className="h-2 w-full" />
+                            <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
+                        </div>
+                        </TableCell>
+                    </TableRow>
+                    )})}
+                </TableBody>
+                </Table>
+                <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
+                    Total Progress: {totalGeneralKnowledgeProgress.toFixed(2)}%
                 </div>
             </div>
         )
