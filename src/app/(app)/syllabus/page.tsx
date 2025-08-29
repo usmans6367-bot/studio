@@ -149,6 +149,15 @@ const generalKnowledgeTasks = [
     { name: 'पुरस्कार' },
 ];
 
+const teachingMethodTasks = [
+    { name: 'विधार्थी कल्याण योजना' },
+    { name: 'शिक्षण विधियाँ' },
+    { name: 'विद्यालय प्रबंधन व समिति' },
+    { name: 'राष्ट्रीय शिक्षा नीति 2020' },
+    { name: 'RTE 2009' },
+    { name: 'शिक्षण अधिगम नवाचार' },
+];
+
 
 type TaskProgress = {
   reading: boolean;
@@ -194,6 +203,11 @@ const initialGeneralKnowledgeTasksState = generalKnowledgeTasks.reduce((acc, tas
     return acc;
 }, {} as Record<string, TaskProgress>);
 
+const initialTeachingMethodTasksState = teachingMethodTasks.reduce((acc, task) => {
+    acc[task.name] = { ...initialTaskProgress };
+    return acc;
+}, {} as Record<string, TaskProgress>);
+
 
 export default function SyllabusPage() {
   const [activeSyllabus, setActiveSyllabus] = useState<SyllabusChoice>("REET MAINS SCI MATHS");
@@ -204,6 +218,7 @@ export default function SyllabusPage() {
   const [rajHistoryTasksState, setRajHistoryTasksState] = useState<Record<string, TaskProgress>>(initialRajHistoryTasksState);
   const [rajArtCultureTasksState, setRajArtCultureTasksState] = useState<Record<string, TaskProgress>>(initialRajArtCultureTasksState);
   const [generalKnowledgeTasksState, setGeneralKnowledgeTasksState] = useState<Record<string, TaskProgress>>(initialGeneralKnowledgeTasksState);
+  const [teachingMethodTasksState, setTeachingMethodTasksState] = useState<Record<string, TaskProgress>>(initialTeachingMethodTasksState);
 
 
   const syllabi: Record<SyllabusChoice, Subject[]> = {
@@ -277,6 +292,16 @@ export default function SyllabusPage() {
     }));
     };
 
+    const handleTeachingMethodTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
+        setTeachingMethodTasksState(prev => ({
+            ...prev,
+            [taskName]: {
+                ...prev[taskName],
+                [field]: checked,
+            }
+        }));
+    };
+
   const calculateTaskProgress = (task: TaskProgress) => {
     const total = Object.values(task).length;
     const completed = Object.values(task).filter(Boolean).length;
@@ -342,6 +367,16 @@ export default function SyllabusPage() {
         }, 0);
         return totalProgressSum / totalTasks;
     }, [generalKnowledgeTasksState]);
+
+    const totalTeachingMethodProgress = useMemo(() => {
+        const totalTasks = teachingMethodTasks.length;
+        if (totalTasks === 0) return 0;
+        const totalProgressSum = teachingMethodTasks.reduce((sum, task) => {
+            const progress = calculateTaskProgress(teachingMethodTasksState[task.name]);
+            return sum + progress;
+        }, 0);
+        return totalProgressSum / totalTasks;
+    }, [teachingMethodTasksState]);
 
 
   const renderContent = () => {
@@ -734,6 +769,70 @@ export default function SyllabusPage() {
         )
     }
 
+    if (selectedSubject.name === 'Teaching Method') {
+        return (
+            <div className="overflow-x-auto">
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[50px]">#</TableHead>
+                    <TableHead>Task</TableHead>
+                    <TableHead>Reading</TableHead>
+                    <TableHead>Revision</TableHead>
+                    <TableHead>Final Reading</TableHead>
+                    <TableHead>Test</TableHead>
+                    <TableHead>Progress</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {teachingMethodTasks.map((task, index) => {
+                    const taskProgress = teachingMethodTasksState[task.name];
+                    const progressPercentage = calculateTaskProgress(taskProgress);
+                    return (
+                    <TableRow key={task.name}>
+                        <TableCell>{index + 1}.</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.reading}
+                            onCheckedChange={(checked) => handleTeachingMethodTaskChange(task.name, 'reading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.revision}
+                            onCheckedChange={(checked) => handleTeachingMethodTaskChange(task.name, 'revision', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.finalReading}
+                            onCheckedChange={(checked) => handleTeachingMethodTaskChange(task.name, 'finalReading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.test}
+                            onCheckedChange={(checked) => handleTeachingMethodTaskChange(task.name, 'test', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell className="min-w-[150px]">
+                        <div className="flex items-center gap-2">
+                            <Progress value={progressPercentage} className="h-2 w-full" />
+                            <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
+                        </div>
+                        </TableCell>
+                    </TableRow>
+                    )})}
+                </TableBody>
+                </Table>
+                <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
+                    Total Progress: {totalTeachingMethodProgress.toFixed(2)}%
+                </div>
+            </div>
+        )
+    }
+
     return (
         <Accordion type="single" collapsible className="w-full" value={`item-0`}>
             <AccordionItem value={`item-0`} key={selectedSubject.name}>
@@ -805,3 +904,4 @@ export default function SyllabusPage() {
     
 
     
+
