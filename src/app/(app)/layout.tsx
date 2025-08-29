@@ -50,7 +50,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   className="flex items-center gap-2 text-lg font-semibold mb-4"
                 >
                   <AppLogo />
-                  <span className="sr-only">EduPulse</span>
+                  <span className="sr-only">study with Usman</span>
                 </Link>
                 <MainNav isMobile />
               </nav>
