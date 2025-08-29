@@ -117,6 +117,25 @@ const rajHistoryTasks = [
     { name: 'अन्य सभी प्रमुख वंश' },
 ];
 
+const rajArtCultureTasks = [
+    { name: 'मेले' },
+    { name: 'त्योहार' },
+    { name: 'किले-महल-स्मारक' },
+    { name: 'प्रमुख व्यक्तित्त्व' },
+    { name: 'लोक कला' },
+    { name: 'संगीत' },
+    { name: 'नृत्य' },
+    { name: 'नाट्य' },
+    { name: 'चित्रकला' },
+    { name: 'हस्तशि ल् प' },
+    { name: 'वेशभूषा व आभूषण' },
+    { name: 'लोकदेवता व दे वियाँ' },
+    { name: 'लोक संत' },
+    { name: 'राजस्थानी साहित्य' },
+    { name: 'क्षेत्रिय बोलियाँ' },
+];
+
+
 type TaskProgress = {
   reading: boolean;
   revision: boolean;
@@ -151,6 +170,11 @@ const initialRajHistoryTasksState = rajHistoryTasks.reduce((acc, task) => {
     return acc;
 }, {} as Record<string, TaskProgress>);
 
+const initialRajArtCultureTasksState = rajArtCultureTasks.reduce((acc, task) => {
+    acc[task.name] = { ...initialTaskProgress };
+    return acc;
+}, {} as Record<string, TaskProgress>);
+
 
 export default function SyllabusPage() {
   const [activeSyllabus, setActiveSyllabus] = useState<SyllabusChoice>("REET MAINS SCI MATHS");
@@ -159,6 +183,8 @@ export default function SyllabusPage() {
   const [scienceTasksState, setScienceTasksState] = useState<Record<string, TaskProgress>>(initialScienceTasksState);
   const [rajGeographyTasksState, setRajGeographyTasksState] = useState<Record<string, TaskProgress>>(initialRajGeographyTasksState);
   const [rajHistoryTasksState, setRajHistoryTasksState] = useState<Record<string, TaskProgress>>(initialRajHistoryTasksState);
+  const [rajArtCultureTasksState, setRajArtCultureTasksState] = useState<Record<string, TaskProgress>>(initialRajArtCultureTasksState);
+
 
   const syllabi: Record<SyllabusChoice, Subject[]> = {
     "REET MAINS SCI MATHS": reetMainsSciMathsSyllabus,
@@ -199,10 +225,20 @@ export default function SyllabusPage() {
             [field]: checked,
         }
     }));
-    };
+  };
     
   const handleRajHistoryTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
     setRajHistoryTasksState(prev => ({
+        ...prev,
+        [taskName]: {
+            ...prev[taskName],
+            [field]: checked,
+        }
+    }));
+  };
+
+  const handleRajArtCultureTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
+    setRajArtCultureTasksState(prev => ({
         ...prev,
         [taskName]: {
             ...prev[taskName],
@@ -256,6 +292,16 @@ export default function SyllabusPage() {
         }, 0);
         return totalProgressSum / totalTasks;
     }, [rajHistoryTasksState]);
+
+    const totalRajArtCultureProgress = useMemo(() => {
+        const totalTasks = rajArtCultureTasks.length;
+        if (totalTasks === 0) return 0;
+        const totalProgressSum = rajArtCultureTasks.reduce((sum, task) => {
+            const progress = calculateTaskProgress(rajArtCultureTasksState[task.name]);
+            return sum + progress;
+        }, 0);
+        return totalProgressSum / totalTasks;
+    }, [rajArtCultureTasksState]);
 
 
   const renderContent = () => {
@@ -520,6 +566,70 @@ export default function SyllabusPage() {
         )
     }
 
+    if (selectedSubject.name === 'RAJ ART & CULTURE') {
+        return (
+            <div className="overflow-x-auto">
+                <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead className="w-[50px]">#</TableHead>
+                    <TableHead>Task</TableHead>
+                    <TableHead>Reading</TableHead>
+                    <TableHead>Revision</TableHead>
+                    <TableHead>Final Reading</TableHead>
+                    <TableHead>Test</TableHead>
+                    <TableHead>Progress</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {rajArtCultureTasks.map((task, index) => {
+                    const taskProgress = rajArtCultureTasksState[task.name];
+                    const progressPercentage = calculateTaskProgress(taskProgress);
+                    return (
+                    <TableRow key={task.name}>
+                        <TableCell>{index + 1}.</TableCell>
+                        <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.reading}
+                            onCheckedChange={(checked) => handleRajArtCultureTaskChange(task.name, 'reading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox
+                            checked={taskProgress.revision}
+                            onCheckedChange={(checked) => handleRajArtCultureTaskChange(task.name, 'revision', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.finalReading}
+                            onCheckedChange={(checked) => handleRajArtCultureTaskChange(task.name, 'finalReading', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell>
+                        <Checkbox 
+                            checked={taskProgress.test}
+                            onCheckedChange={(checked) => handleRajArtCultureTaskChange(task.name, 'test', !!checked)}
+                        />
+                        </TableCell>
+                        <TableCell className="min-w-[150px]">
+                        <div className="flex items-center gap-2">
+                            <Progress value={progressPercentage} className="h-2 w-full" />
+                            <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
+                        </div>
+                        </TableCell>
+                    </TableRow>
+                    )})}
+                </TableBody>
+                </Table>
+                <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
+                    Total Progress: {totalRajArtCultureProgress.toFixed(2)}%
+                </div>
+            </div>
+        )
+    }
+
     return (
         <Accordion type="single" collapsible className="w-full" value={`item-0`}>
             <AccordionItem value={`item-0`} key={selectedSubject.name}>
@@ -587,5 +697,7 @@ export default function SyllabusPage() {
 }
 
 
+
+    
 
     
