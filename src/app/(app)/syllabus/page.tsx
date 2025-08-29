@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -45,10 +45,30 @@ const mathTasks = [
     { name: 'Pedagogy' },
 ];
 
+type TaskProgress = {
+  reading: boolean;
+  revision: boolean;
+  finalReading: boolean;
+  test: boolean;
+};
+
+const initialTaskProgress = {
+    reading: false,
+    revision: false,
+    finalReading: false,
+    test: false,
+};
+
+const initialMathTasksState = mathTasks.reduce((acc, task) => {
+    acc[task.name] = { ...initialTaskProgress };
+    return acc;
+}, {} as Record<string, TaskProgress>);
+
 
 export default function SyllabusPage() {
   const [activeSyllabus, setActiveSyllabus] = useState<SyllabusChoice>("REET MAINS SCI MATHS");
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
+  const [mathTasksState, setMathTasksState] = useState<Record<string, TaskProgress>>(initialMathTasksState);
 
   const syllabi: Record<SyllabusChoice, Subject[]> = {
     "REET MAINS SCI MATHS": reetMainsSciMathsSyllabus,
@@ -60,6 +80,33 @@ export default function SyllabusPage() {
   const handleSubjectClick = (subjectName: string) => {
     setActiveSubject(prev => prev === subjectName ? null : subjectName);
   }
+
+  const handleMathTaskChange = (taskName: string, field: keyof TaskProgress, checked: boolean) => {
+    setMathTasksState(prev => ({
+        ...prev,
+        [taskName]: {
+            ...prev[taskName],
+            [field]: checked,
+        }
+    }));
+  };
+
+  const calculateTaskProgress = (task: TaskProgress) => {
+    const total = Object.values(task).length;
+    const completed = Object.values(task).filter(Boolean).length;
+    return (completed / total) * 100;
+  };
+  
+  const totalMathProgress = useMemo(() => {
+    const totalTasks = mathTasks.length;
+    if (totalTasks === 0) return 0;
+    const totalProgressSum = mathTasks.reduce((sum, task) => {
+        const progress = calculateTaskProgress(mathTasksState[task.name]);
+        return sum + progress;
+    }, 0);
+    return totalProgressSum / totalTasks;
+  }, [mathTasksState]);
+
 
   return (
     <div className="container mx-auto py-4">
@@ -113,25 +160,48 @@ export default function SyllabusPage() {
                      </TableRow>
                    </TableHeader>
                    <TableBody>
-                     {mathTasks.map((task, index) => (
+                     {mathTasks.map((task, index) => {
+                        const taskProgress = mathTasksState[task.name];
+                        const progressPercentage = calculateTaskProgress(taskProgress);
+                        return (
                        <TableRow key={task.name}>
                          <TableCell>{index + 1}.</TableCell>
                          <TableCell className="font-medium">{task.name}</TableCell>
                          <TableCell></TableCell>
                          <TableCell></TableCell>
                          <TableCell></TableCell>
-                         <TableCell><Checkbox /></TableCell>
-                         <TableCell><Checkbox /></TableCell>
-                         <TableCell><Checkbox /></TableCell>
-                         <TableCell><Checkbox /></TableCell>
-                         <TableCell>0.00%</TableCell>
-                         <TableCell><Progress value={0} className="h-2" /></TableCell>
+                         <TableCell>
+                            <Checkbox 
+                                checked={taskProgress.reading}
+                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'reading', !!checked)}
+                            />
+                        </TableCell>
+                         <TableCell>
+                            <Checkbox
+                                checked={taskProgress.revision}
+                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'revision', !!checked)}
+                            />
+                        </TableCell>
+                         <TableCell>
+                            <Checkbox 
+                                checked={taskProgress.finalReading}
+                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'finalReading', !!checked)}
+                            />
+                        </TableCell>
+                         <TableCell>
+                            <Checkbox 
+                                checked={taskProgress.test}
+                                onCheckedChange={(checked) => handleMathTaskChange(task.name, 'test', !!checked)}
+                            />
+                        </TableCell>
+                         <TableCell>{progressPercentage.toFixed(2)}%</TableCell>
+                         <TableCell><Progress value={progressPercentage} className="h-2" /></TableCell>
                        </TableRow>
-                     ))}
+                     )})}
                    </TableBody>
                  </Table>
                  <div className="bg-green-700 text-white font-bold p-2 text-center">
-                    Total Of Progress: 0.00%
+                    Total Of Progress: {totalMathProgress.toFixed(2)}%
                  </div>
                </div>
             ) : selectedSubject ? (
