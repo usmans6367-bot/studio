@@ -69,7 +69,7 @@ export const reetMainsSciMathsSyllabus: Subject[] = [
     ]
   },
   {
-    name: "SCIENCE",
+    name: "Science",
     chapters: []
   },
   {
