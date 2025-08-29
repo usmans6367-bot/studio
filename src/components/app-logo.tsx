@@ -9,7 +9,6 @@ export default function AppLogo({ className }: { className?: string }) {
         alt="study with Usman logo" 
         width={40} 
         height={40} 
-        className="rounded-md"
         data-ai-hint="logo"
       />
       <span className="text-xl font-bold">study with Usman</span>
