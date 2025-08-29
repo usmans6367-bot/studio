@@ -49,7 +49,7 @@ export default function CountdownTimer({ targetDate, className }: CountdownTimer
     <Card className={cn("w-full", className)}>
       <CardContent className="p-4 flex justify-center items-center">
         <div className="text-center">
-          <p className="text-sm font-medium text-muted-foreground">Time Left</p>
+          <p className="text-sm font-medium text-muted-foreground">Time Left in Exam</p>
           <div className="text-2xl font-bold tracking-tighter">
             <span>{timeLeft.days}</span>
             <span className="text-primary">:</span>
