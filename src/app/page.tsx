@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import AppLogo from "@/components/app-logo";
 
+// LoginPage component for user authentication
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-background px-4">
