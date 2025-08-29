@@ -1,3 +1,17 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  auth,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  verifyOtp,
+} from "@/lib/firebase";
+import { indianStates } from "@/lib/data";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -7,45 +21,350 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
+import { updateUserProfile, sendVerificationOtp } from "./actions";
+
+// Assume we get current user data. In a real app, this would be fetched.
+const currentUser = {
+  fullName: "Student",
+  email: "student@example.com",
+  phoneNumber: "+919876543210",
+  state: "Rajasthan",
+  district: "Jaipur",
+};
+
+const formSchema = z
+  .object({
+    fullName: z.string().min(2, { message: "Full name is required." }),
+    email: z.string().email({ message: "Invalid email address." }).optional().or(z.literal('')),
+    phoneNumber: z.string().regex(/^\+91[6-9]\d{9}$/, {
+      message: "Phone number must be valid and start with +91.",
+    }),
+    password: z.string().min(6, "Password must be at least 6 characters.").optional().or(z.literal('')),
+    reenterPassword: z.string().optional().or(z.literal('')),
+    country: z.string(),
+    state: z.string().min(1, { message: "State is required." }),
+    district: z.string().min(1, { message: "District is required." }),
+    otp: z.string().optional(),
+  })
+  .refine((data) => data.password === data.reenterPassword, {
+    message: "Passwords don't match",
+    path: ["reenterPassword"],
+  });
+
+type FormValues = z.infer<typeof formSchema>;
 
 export default function ProfilePage() {
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [confirmationResult, setConfirmationResult] = useState<any>(null);
+  const [selectedState, setSelectedState] = useState(currentUser.state);
+  const [districts, setDistricts] = useState<string[]>([]);
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      ...currentUser,
+      password: "",
+      reenterPassword: "",
+      country: "India",
+      otp: "",
+    },
+  });
+
+  useEffect(() => {
+    const stateData = indianStates.find((s) => s.name === selectedState);
+    setDistricts(stateData ? stateData.districts : []);
+  }, [selectedState]);
+
+  const handleStateChange = (stateName: string) => {
+    setSelectedState(stateName);
+    const stateData = indianStates.find((s) => s.name === stateName);
+    setDistricts(stateData ? stateData.districts : []);
+    form.setValue("state", stateName);
+    form.setValue("district", "");
+  };
+
+  const setupRecaptcha = () => {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+        size: "invisible",
+        callback: () => {},
+      });
+    }
+    return window.recaptchaVerifier;
+  };
+
+  async function onSubmit(values: FormValues) {
+    setIsLoading(true);
+    const phoneChanged = values.phoneNumber !== currentUser.phoneNumber;
+
+    // Step 2: Verify OTP if phone number changed
+    if (phoneChanged && isOtpSent) {
+      if (!confirmationResult || !values.otp) {
+        toast({ variant: "destructive", title: "Error", description: "Please enter the OTP." });
+        setIsLoading(false);
+        return;
+      }
+      try {
+        await verifyOtp(confirmationResult, values.otp);
+        const result = await updateUserProfile(values);
+        if (result.success) {
+          toast({ title: "Success!", description: "Your profile has been updated successfully." });
+          setIsOtpSent(false);
+          // In a real app, you'd update the currentUser state here
+        } else {
+          toast({ variant: "destructive", title: "Update Failed", description: result.error });
+        }
+      } catch (error) {
+        toast({ variant: "destructive", title: "Error", description: "Invalid OTP. Please try again." });
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
+    // Step 1: Send OTP if phone number changed
+    if (phoneChanged && !isOtpSent) {
+      try {
+        const appVerifier = setupRecaptcha();
+        const result = await signInWithPhoneNumber(values.phoneNumber, appVerifier);
+        setConfirmationResult(result);
+        setIsOtpSent(true);
+        toast({ title: "Verify New Phone Number", description: "An OTP has been sent to your new phone number." });
+      } catch (error) {
+        toast({ variant: "destructive", title: "Error", description: "Failed to send OTP. Please check the number." });
+        if (window.recaptchaVerifier) {
+            window.recaptchaVerifier.clear();
+        }
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
+    // Default case: Just update the profile, no phone number change
+    const result = await updateUserProfile(values);
+    if (result.success) {
+      toast({ title: "Success!", description: "Your profile has been updated." });
+    } else {
+      toast({ variant: "destructive", title: "Update Failed", description: result.error });
+    }
+    setIsLoading(false);
+  }
+
   return (
     <div className="container mx-auto py-4">
       <div className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">Manage Profile</h1>
-        <p className="text-muted-foreground">Update your personal information.</p>
+        <p className="text-muted-foreground">
+          Update your personal information.
+        </p>
       </div>
       <Card>
         <CardHeader>
-          <CardTitle>Personal Information</CardTitle>
+          <CardTitle>Personal Details</CardTitle>
           <CardDescription>
-            This information will be used for your account and is not shared publicly.
+            This information will be used for your account.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form className="grid gap-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="grid gap-2">
-                    <Label htmlFor="name">Full Name</Label>
-                    <Input id="name" placeholder="John Doe" defaultValue="Student" />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <CardContent>
+              {isOtpSent ? (
+                 <FormField
+                    control={form.control}
+                    name="otp"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Enter OTP for new Phone Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="6-digit code" {...field} maxLength={6} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              ) : (
+                <div className="grid gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <FormField
+                        control={form.control}
+                        name="fullName"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Full Name</FormLabel>
+                            <FormControl>
+                            <Input placeholder="John Doe" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Email (Optional)</FormLabel>
+                            <FormControl>
+                            <Input type="email" placeholder="m@example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  </div>
+                  <FormField
+                        control={form.control}
+                        name="phoneNumber"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Phone Number</FormLabel>
+                            <FormControl>
+                            <Input type="tel" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                     <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>New Password (Optional)</FormLabel>
+                          <FormControl>
+                            <Input type="password" {...field} placeholder="Leave blank to keep current password"/>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="reenterPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Re-enter New Password</FormLabel>
+                          <FormControl>
+                            <Input type="password" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                     <FormField
+                        control={form.control}
+                        name="country"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Country</FormLabel>
+                            <FormControl>
+                                <Input {...field} disabled />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                      control={form.control}
+                      name="state"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>State</FormLabel>
+                          <Select
+                            onValueChange={handleStateChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a state" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {indianStates.map((s) => (
+                                <SelectItem key={s.name} value={s.name}>
+                                  {s.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="district"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>District</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                            disabled={!selectedState}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a district" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {districts.map((d) => (
+                                <SelectItem key={d} value={d}>
+                                  {d}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                 </div>
-                <div className="grid gap-2">
-                    <Label htmlFor="pincode">Pincode</Label>
-                    <Input id="pincode" placeholder="110001" />
-                </div>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="address">Address</Label>
-              <Input id="address" placeholder="123, Learning Lane, Knowledge City" />
-            </div>
+              )}
+               <div id="recaptcha-container"></div>
+            </CardContent>
+            <CardFooter className="border-t px-6 py-4">
+              <Button type="submit" disabled={isLoading}>
+                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                 {isOtpSent ? "Verify & Save" : "Save Changes"}
+              </Button>
+            </CardFooter>
           </form>
-        </CardContent>
-        <CardFooter className="border-t px-6 py-4">
-          <Button>Save Changes</Button>
-        </CardFooter>
+        </Form>
       </Card>
     </div>
   );
 }
+
+declare global {
+    interface Window {
+      recaptchaVerifier: RecaptchaVerifier;
+    }
+  }
+
+    
