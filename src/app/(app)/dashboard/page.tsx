@@ -9,13 +9,18 @@ import QuickActions from "@/components/dashboard/quick-actions";
 import ProgressOverview from "@/components/dashboard/progress-overview";
 import DailyUpdates from "@/components/dashboard/daily-updates";
 
+// In a real application, you would fetch the user's name from your authentication state.
+const user = {
+  fullName: "Usman",
+};
+
 export default function DashboardPage() {
   return (
     <div className="flex flex-1 flex-col">
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            Welcome back, Student!
+            Welcome, {user.fullName}!
           </h1>
           <p className="text-muted-foreground">
             Here&apos;s a snapshot of your learning journey today.
