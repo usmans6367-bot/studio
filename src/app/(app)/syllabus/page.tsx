@@ -380,6 +380,28 @@ export default function SyllabusPage() {
         return totalProgressSum / totalTasks;
     }, [teachingMethodTasksState]);
 
+  const overallProgress = useMemo(() => {
+    const allProgress = [
+      totalMathProgress,
+      totalScienceProgress,
+      totalRajGeographyProgress,
+      totalRajHistoryProgress,
+      totalRajArtCultureProgress,
+      totalGeneralKnowledgeProgress,
+      totalTeachingMethodProgress,
+    ];
+    const total = allProgress.reduce((sum, progress) => sum + progress, 0);
+    return total / allProgress.length;
+  }, [
+    totalMathProgress,
+    totalScienceProgress,
+    totalRajGeographyProgress,
+    totalRajHistoryProgress,
+    totalRajArtCultureProgress,
+    totalGeneralKnowledgeProgress,
+    totalTeachingMethodProgress,
+  ]);
+
 
   const renderContent = () => {
     if (!selectedSubject) {
@@ -868,16 +890,27 @@ export default function SyllabusPage() {
         <p className="text-muted-foreground">Track your completion for each subject and chapter.</p>
       </div>
 
-      <div className="flex space-x-2 mb-4">
-        <Button
-          onClick={() => {
-            setActiveSyllabus("REET MAINS SCI MATHS");
-            setActiveSubject(null);
-          }}
-          variant={activeSyllabus === "REET MAINS SCI MATHS" ? "default" : "outline"}
-        >
-          REET MAINS SCI MATHS
-        </Button>
+      <div className="space-y-4 mb-4">
+        <div className="flex items-center gap-4">
+            <Button
+            onClick={() => {
+                setActiveSyllabus("REET MAINS SCI MATHS");
+                setActiveSubject(null);
+            }}
+            variant={activeSyllabus === "REET MAINS SCI MATHS" ? "default" : "outline"}
+            >
+            REET MAINS SCI MATHS
+            </Button>
+            {activeSyllabus === "REET MAINS SCI MATHS" && (
+            <div className="w-full">
+                <div className="flex justify-between items-center mb-1">
+                    <span className="text-sm font-medium text-primary">Overall Progress</span>
+                    <span className="text-sm font-bold text-primary">{overallProgress.toFixed(0)}%</span>
+                </div>
+                <Progress value={overallProgress} className="h-3" />
+            </div>
+            )}
+        </div>
       </div>
       
       {activeSyllabus === "REET MAINS SCI MATHS" && (
@@ -911,4 +944,5 @@ export default function SyllabusPage() {
     
 
     
+
 
