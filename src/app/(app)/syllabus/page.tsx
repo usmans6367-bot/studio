@@ -50,7 +50,7 @@ export default function SyllabusPage() {
       <Card>
         <CardContent className="p-0">
           <Accordion type="single" collapsible className="w-full">
-            {currentSyllabus.map((subject, index) => (
+            {currentSyllabus && currentSyllabus.map((subject, index) => (
               <AccordionItem value={`item-${index}`} key={subject.name}>
                 <AccordionTrigger className="px-6 py-4 text-lg font-semibold hover:no-underline">
                   {subject.name}
