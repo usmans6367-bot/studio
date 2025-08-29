@@ -46,41 +46,7 @@ export const syllabus: Subject[] = [
 
 export const reetMainsSciMathsSyllabus: Subject[] = [
   {
-    name: "Physics",
-    chapters: [
-        { name: "Light", completed: 0 },
-        { name: "Force & Laws of Motion", completed: 0 },
-        { name: "Work & Energy", completed: 0 },
-        { name: "Gravitation", completed: 0 },
-        { name: "Electricity & Magnetism", completed: 0 },
-        { name: "Sound", completed: 0 },
-        { name: "Universe", completed: 0 },
-    ]
-  },
-  {
-    name: "Chemistry",
-    chapters: [
-        { name: "Chemical Reactions, Equations & Types", completed: 0 },
-        { name: "Acids, Bases & Salts", completed: 0 },
-        { name: "Metals & Non-Metals", completed: 0 },
-        { name: "Carbon & its Compounds", completed: 0 },
-        { name: "Structure of Atom", completed: 0 },
-    ]
-  },
-  {
-    name: "Biology",
-    chapters: [
-        { name: "Tissues", completed: 0 },
-        { name: "Control & Coordination", completed: 0 },
-        { name: "Reproduction in Organisms", completed: 0 },
-        { name: "Heredity & Evolution", completed: 0 },
-        { name: "Life Processes", completed: 0 },
-        { name: "Natural Resources", completed: 0 },
-        { name: "Human-Health & Diseases", completed: 0 },
-    ]
-  },
-  {
-    name: "Maths",
+    name: "Mathematics",
     chapters: [
         { name: "Indices", completed: 0 },
         { name: "Algebra Expressions", completed: 0 },
@@ -101,6 +67,30 @@ export const reetMainsSciMathsSyllabus: Subject[] = [
         { name: "Probability", completed: 0 },
         { name: "Pedagogy", completed: 0 },
     ]
+  },
+  {
+    name: "SCIENCE",
+    chapters: []
+  },
+  {
+    name: "RAJ GEOGRAPHY",
+    chapters: []
+  },
+  {
+    name: "RAJ HISTORY",
+    chapters: []
+  },
+  {
+    name: "RAJ ART & CULTURE",
+    chapters: []
+  },
+  {
+    name: "General Knowledge",
+    chapters: []
+  },
+  {
+    name: "Teaching Method",
+    chapters: []
   }
 ];
 

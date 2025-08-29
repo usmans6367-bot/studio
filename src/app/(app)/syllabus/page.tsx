@@ -141,7 +141,7 @@ export default function SyllabusPage() {
 
       <Card>
         <CardContent className="p-0">
-            {selectedSubject?.name === 'Maths' ? (
+            {selectedSubject?.name === 'Mathematics' ? (
                  <div className="overflow-x-auto">
                  <Table>
                    <TableHeader>
@@ -209,7 +209,7 @@ export default function SyllabusPage() {
                     </AccordionTrigger>
                     <AccordionContent className="px-6 pb-4">
                         <div className="space-y-4">
-                        {selectedSubject.chapters.map((chapter) => (
+                        {selectedSubject.chapters.length > 0 ? selectedSubject.chapters.map((chapter) => (
                             <div key={chapter.name}>
                             <div className="flex justify-between items-center mb-1">
                                 <p className="text-sm font-medium">{chapter.name}</p>
@@ -217,7 +217,9 @@ export default function SyllabusPage() {
                             </div>
                             <Progress value={chapter.completed} aria-label={`${chapter.name} completion`} />
                             </div>
-                        ))}
+                        )) : (
+                          <p className="text-sm text-muted-foreground">No chapters available for this subject yet.</p>
+                        )}
                         </div>
                     </AccordionContent>
                     </AccordionItem>
