@@ -10,41 +10,16 @@ import {
 } from "@/components/ui/accordion";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { syllabus, reetMainsSciMathsSyllabus, Subject } from "@/lib/data";
-
-type SyllabusType = "general" | "reet";
+import { reetMainsSciMathsSyllabus, Subject } from "@/lib/data";
 
 export default function SyllabusPage() {
-  const [activeSyllabus, setActiveSyllabus] = useState<SyllabusType>("general");
-
-  const syllabuses: { [key in SyllabusType]: Subject[] } = {
-    general: syllabus,
-    reet: reetMainsSciMathsSyllabus,
-  };
-
-  const currentSyllabus = syllabuses[activeSyllabus];
+  const currentSyllabus: Subject[] = reetMainsSciMathsSyllabus;
 
   return (
     <div className="container mx-auto py-4">
       <div className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">Syllabus & Progress</h1>
         <p className="text-muted-foreground">Track your completion for each subject and chapter.</p>
-      </div>
-
-      <div className="flex gap-2 mb-4">
-        <Button 
-          variant={activeSyllabus === 'general' ? 'default' : 'outline'}
-          onClick={() => setActiveSyllabus('general')}
-        >
-          General Syllabus
-        </Button>
-        <Button 
-          variant={activeSyllabus === 'reet' ? 'default' : 'outline'}
-          onClick={() => setActiveSyllabus('reet')}
-        >
-          REET Mains SCI Maths
-        </Button>
       </div>
 
       <Card>
