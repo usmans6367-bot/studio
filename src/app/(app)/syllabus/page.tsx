@@ -162,7 +162,7 @@ export default function SyllabusPage() {
                         return (
                        <TableRow key={task.name}>
                          <TableCell>{index + 1}.</TableCell>
-                         <TableCell className="font-medium">{task.name}</TableCell>
+                         <TableCell className="font-medium whitespace-nowrap">{task.name}</TableCell>
                          <TableCell>
                             <Checkbox 
                                 checked={taskProgress.reading}
@@ -187,7 +187,7 @@ export default function SyllabusPage() {
                                 onCheckedChange={(checked) => handleMathTaskChange(task.name, 'test', !!checked)}
                             />
                         </TableCell>
-                         <TableCell className="w-[150px]">
+                         <TableCell className="min-w-[150px]">
                             <div className="flex items-center gap-2">
                                 <Progress value={progressPercentage} className="h-2 w-full" />
                                 <span className="text-xs text-muted-foreground">{progressPercentage.toFixed(0)}%</span>
@@ -197,7 +197,7 @@ export default function SyllabusPage() {
                      )})}
                    </TableBody>
                  </Table>
-                 <div className="bg-primary/10 text-primary-foreground font-bold p-2 text-center">
+                 <div className="bg-primary/10 text-primary font-bold p-2 text-center sticky left-0">
                     Total Progress: {totalMathProgress.toFixed(2)}%
                  </div>
                </div>
