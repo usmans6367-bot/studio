@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,6 +9,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import AppLogo from "@/components/app-logo";
@@ -19,32 +27,64 @@ export default function LoginPage() {
           <div className="mx-auto mb-4">
             <AppLogo />
           </div>
-          <CardTitle className="text-2xl font-bold text-center">Login</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">
+            Login
+          </CardTitle>
           <CardDescription className="text-center">
-            Enter your mobile number to access your account
+            Choose your login method
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="mobile">Mobile Number</Label>
-              <Input
-                id="mobile"
-                type="tel"
-                placeholder="+91 98765 43210"
-                required
-              />
-            </div>
-            {/* The Link component should be used for navigation. 
-                Using an `a` tag for a button-like action is acceptable here 
-                as it represents a primary action that will eventually be a form submission.
-                For now, we link to the dashboard. */}
-            <Link href="/dashboard" passHref>
-              <Button type="submit" className="w-full">
-                Send OTP
-              </Button>
-            </Link>
-          </div>
+          <Tabs defaultValue="mobile" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="mobile">Mobile OTP</TabsTrigger>
+              <TabsTrigger value="email">Email</TabsTrigger>
+            </TabsList>
+            <TabsContent value="mobile">
+              <form>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="mobile">Mobile Number</Label>
+                    <Input
+                      id="mobile"
+                      type="tel"
+                      placeholder="+91 98765 43210"
+                      required
+                    />
+                  </div>
+                  <Link href="/dashboard" passHref>
+                    <Button type="submit" className="w-full">
+                      Send OTP
+                    </Button>
+                  </Link>
+                </div>
+              </form>
+            </TabsContent>
+            <TabsContent value="email">
+              <form>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="m@example.com"
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="password">Password</Label>
+                    <Input id="password" type="password" required />
+                  </div>
+                  <Link href="/dashboard" passHref>
+                    <Button type="submit" className="w-full">
+                      Login
+                    </Button>
+                  </Link>
+                </div>
+              </form>
+            </TabsContent>
+          </Tabs>
           <div className="mt-4 text-center text-sm">
             Don&apos;t have an account?{" "}
             <Link href="#" className="underline text-primary">
