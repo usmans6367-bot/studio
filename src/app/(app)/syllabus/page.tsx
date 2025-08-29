@@ -904,7 +904,7 @@ export default function SyllabusPage() {
             {activeSyllabus === "REET MAINS SCI MATHS" && (
             <div className="w-full">
                 <div className="flex justify-between items-center mb-1">
-                    <span className="text-sm font-medium text-primary">Overall Progress</span>
+                    <span className="text-sm font-medium text-primary">Full Syllabus Progess</span>
                     <span className="text-sm font-bold text-primary">{overallProgress.toFixed(0)}%</span>
                 </div>
                 <Progress value={overallProgress} className="h-3" />
@@ -944,5 +944,6 @@ export default function SyllabusPage() {
     
 
     
+
 
 
