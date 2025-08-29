@@ -95,7 +95,7 @@ export default function DashboardPage() {
                   </DialogTrigger>
                   <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                      <DialogTitle>Send a New Notification</DialogTitle>
+                      <DialogTitle>Send a New Update</DialogTitle>
                       <DialogDescription>
                         This will appear in the daily updates for all users.
                       </DialogDescription>
