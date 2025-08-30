@@ -29,7 +29,7 @@ export default function ContentCuration() {
         <Select>
             <SelectTrigger>
                 <SelectValue placeholder="Filter by Topic" />
-            </Trigger>
+            </SelectTrigger>
             <SelectContent>
                 {/* Dynamic topics would go here */}
             </SelectContent>
@@ -37,7 +37,7 @@ export default function ContentCuration() {
         <Select>
             <SelectTrigger>
                 <SelectValue placeholder="Filter by Difficulty" />
-            </Trigger>
+            </SelectTrigger>
             <SelectContent>
                 {contentFilters.difficulty.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
             </SelectContent>
